@@ -7,7 +7,7 @@ This directory contains Docker Compose configuration to run the AIAssist stack l
 | File | Purpose |
 |------|---------|
 | `docker-compose.yml` | Main AIAssist stack (SQL Server + Agent Factory API) |
-| `docker-sonarcube-compose.yml` | SonarQube code analysis + PostgreSQL |
+| `docker-sonarqube-compose.yml` | SonarQube code analysis + PostgreSQL |
 
 See [docker-build.md](docker-build.md) for manual build instructions.
 

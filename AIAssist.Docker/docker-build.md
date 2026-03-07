@@ -5,7 +5,7 @@
 | File | Purpose | Ports |
 |------|---------|-------|
 | `docker-compose.yml` | Main AIAssist stack (SQL Server + Agent Factory API) | 1433, 5000 |
-| `docker-sonarcube-compose.yml` | SonarQube code analysis + PostgreSQL | 9000 |
+| `docker-sonarqube-compose.yml` | SonarQube code analysis + PostgreSQL | 9000 |
 
 ---
 
@@ -39,13 +39,13 @@ See [docker-compose-README.md](docker-compose-README.md) for detailed documentat
 cd C:\github\larsk7cdk\AAU\masterthesis\AIAssist-development\AIAssist.Docker
 
 # Start SonarQube
-docker compose -f docker-sonarcube-compose.yml up -d
+docker compose -f docker-sonarqube-compose.yml up -d
 
 # Stop SonarQube
-docker compose -f docker-sonarcube-compose.yml down
+docker compose -f docker-sonarqube-compose.yml down
 
 # Stop and remove volumes (full reset — DELETES ALL DATA)
-docker compose -f docker-sonarcube-compose.yml down -v
+docker compose -f docker-sonarqube-compose.yml down -v
 ```
 
 Access points:
