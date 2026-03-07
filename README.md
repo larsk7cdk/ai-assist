@@ -1,161 +1,108 @@
 # AIAssist
 
-AIAssist is a master thesis project built on .NET 10 and ASP.NET Core, implementing an AI@Scale Agent Factory — a backend platform for managing AI agents. The solution follows Clean Architecture principles and uses .NET Aspire for local orchestration.
-
----
+A master thesis project implementing an AI-assisted factory API built with .NET 10 and .NET Aspire. The solution follows Clean Architecture principles with a shared kernel pattern, enabling modular and testable microservice-style development.
 
 ## Solution Structure
 
 ```
-AIAssist-development/
-├── AIAssist.Docker/                        # Docker Compose configuration
-├── AIAssist.Factory/                       # Agent Factory microservice
-│   ├── src/
-│   │   ├── AIAssist.Factory.API/           # REST API (controllers, DTOs, validators)
-│   │   ├── AIAssist.Factory.Application/   # Application/business logic layer
-│   │   ├── AIAssist.Factory.Domain/        # Domain models
-│   │   ├── AIAssist.Factory.Infrastructure/# External service adapters
-│   │   └── AIAssist.Factory.Persistence/   # Database access (EF Core)
-│   └── tests/
-│       └── AIAssist.Factory.IntegrationsTest/ # Integration tests
+AIAssist/
 ├── AIAssist.Hosting/
-│   └── AIAssist.AppHost/                   # .NET Aspire AppHost orchestrator
+│   └── AIAssist.AppHost/             # .NET Aspire orchestration host
+├── AIAssist.Factory/
+│   ├── src/
+│   │   ├── AIAssist.Factory.API/         # ASP.NET Core Web API
+│   │   ├── AIAssist.Factory.Application/ # Application layer (use cases, handlers)
+│   │   ├── AIAssist.Factory.Domain/      # Domain models
+│   │   ├── AIAssist.Factory.Infrastructure/  # External service integrations
+│   │   └── AIAssist.Factory.Persistence/ # EF Core, migrations, repositories
+│   └── tests/
+│       └── AIAssist.Factory.IntegrationsTest/ # Integration tests (xUnit + Testcontainers)
 └── AIAssist.Shared/
     └── src/
-        ├── AIAssist.ServiceDefaults/        # Shared Aspire service defaults
-        ├── AIAssist.Shared/                 # Common utilities
-        ├── AIAssist.Shared.API/             # Shared API base classes and middleware
-        ├── AIAssist.Shared.Application/     # Shared application interfaces and services
-        ├── AIAssist.Shared.Domain/          # Shared domain base models
-        ├── AIAssist.Shared.Infrastructure/  # Shared infrastructure helpers
-        └── AIAssist.Shared.Persistence/     # Shared persistence base classes
+        ├── AIAssist.ServiceDefaults/     # Aspire service defaults (telemetry, health checks)
+        ├── AIAssist.Shared/              # Shared utilities
+        ├── AIAssist.Shared.API/          # Shared API infrastructure (base controller, middleware)
+        ├── AIAssist.Shared.Application/  # Shared application abstractions (IRequestHandler, ICrudRepository)
+        ├── AIAssist.Shared.Domain/       # Shared domain base types (BaseModel)
+        ├── AIAssist.Shared.Infrastructure/ # Shared infrastructure helpers
+        └── AIAssist.Shared.Persistence/  # Shared EF Core base context and repositories
 ```
 
----
+## Architecture
 
-## Tech Stack
+The solution uses **Clean Architecture** layered as follows:
 
-| Component       | Technology                        |
-|-----------------|-----------------------------------|
-| Framework       | .NET 10 / ASP.NET Core            |
-| Orchestration   | .NET Aspire 13                    |
-| Database        | Microsoft SQL Server 2022         |
-| ORM             | Entity Framework Core             |
-| Validation      | FluentValidation                  |
-| API Docs        | Swagger / OpenAPI                 |
-| Containerisation| Docker / Docker Compose           |
-| Code Quality    | SonarQube                         |
-| Testing         | xUnit + Testcontainers            |
+- **API** — HTTP controllers, DTOs, request validation via FluentValidation, Swagger/OpenAPI
+- **Application** — `IRequestHandler<TIn, TOut>` use cases, auto-discovered and registered from assemblies
+- **Domain** — Pure domain models with no external dependencies
+- **Infrastructure** — External integrations (AI services, third-party APIs)
+- **Persistence** — Entity Framework Core with SQL Server, generic `CrudRepository<T>`, audit timestamps via `BaseAppDatabaseContext`
 
----
+Shared cross-cutting concerns (exception handling, base controller, service discovery, OpenTelemetry) live in the `AIAssist.Shared.*` projects and are consumed by each service.
+
+## Technology Stack
+
+| Concern | Technology |
+|---|---|
+| Framework | .NET 10 / ASP.NET Core |
+| Orchestration | .NET Aspire 13 |
+| Database | SQL Server (via Docker) |
+| ORM | Entity Framework Core |
+| Validation | FluentValidation |
+| Observability | OpenTelemetry (traces, metrics, logs) |
+| API Documentation | Swagger / OpenAPI |
+| Testing | xUnit v3, Testcontainers (MsSql), FluentAssertions |
 
 ## Getting Started
 
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) (running, with at least 4 GB RAM)
-- Ports `1433` and `5000` available on your machine
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (required for SQL Server container and integration tests)
+- .NET Aspire workload: `dotnet workload install aspire`
 
-### Run with Docker Compose
+### Run the Application
 
-```bash
-cd AIAssist.Docker
-
-# Build and start all services
-docker compose -f docker-compose.yml up -d --build
-
-# View logs
-docker compose -f docker-compose.yml logs -f
-
-# Stop all services
-docker compose -f docker-compose.yml down
-
-# Stop and remove volumes (full reset — deletes all data)
-docker compose -f docker-compose.yml down -v
-```
-
-> SQL Server takes ~40 seconds to initialise on first startup. The API waits for the health check to pass before starting.
-
-### Run with .NET Aspire
+Start the Aspire AppHost to launch all services and the SQL Server container:
 
 ```bash
-cd AIAssist.Hosting/AIAssist.AppHost
-dotnet run
+dotnet run --project AIAssist.Hosting/AIAssist.AppHost
 ```
 
-The Aspire dashboard will open automatically and orchestrate both SQL Server and the Factory API.
+The Aspire dashboard will be available at `http://localhost:15888` (or as printed in the console). The Factory API Swagger UI is accessible at the `/swagger` endpoint of the service.
 
----
+### Configuration
 
-## Access Points
+The AppHost reads SQL Server parameters from `AIAssist.Hosting/AIAssist.AppHost/appsettings.json`:
 
-| Service           | URL / Address                      |
-|-------------------|------------------------------------|
-| Agent Factory API | http://localhost:5000              |
-| Swagger UI        | http://localhost:5000/swagger      |
-| SQL Server        | `localhost,1433`                   |
-| Aspire Dashboard  | http://localhost:15888 (Aspire)    |
-| SonarQube UI      | http://localhost:9000              |
+```json
+{
+  "Parameters": {
+    "sql-container-name": "aiassist-sqlserver",
+    "sql-db-name": "aiassist-db",
+    "sql-data-volume": "aiassist-sqlserver-data",
+    "sql-password": "<your-password>"
+  }
+}
+```
 
-### SQL Server Connection (development)
+> **Note:** Do not commit real passwords. Use user secrets in development:
+> ```bash
+> dotnet user-secrets set "Parameters:sql-password" "<your-password>" --project AIAssist.Hosting/AIAssist.AppHost
+> ```
 
-| Field    | Value              |
-|----------|--------------------|
-| Server   | `localhost,1433`   |
-| User     | `sa`               |
-| Password | `P@ssword2026`     |
-| Database | `AIAssist-db`      |
+### Run Tests
 
-> These credentials are for development only. Change them before any production deployment.
-
----
-
-## API Overview
-
-The Agent Factory API exposes a RESTful CRUD interface for managing agents.
-
-| Method   | Route           | Description         |
-|----------|-----------------|---------------------|
-| `POST`   | `/agent`        | Create a new agent  |
-| `PUT`    | `/agent`        | Update an agent     |
-| `DELETE` | `/agent/{id}`   | Delete an agent     |
-| `GET`    | `/agent/{id}`   | Get agent details   |
-| `GET`    | `/agent`        | List all agents     |
-| `GET`    | `/health`       | Health check        |
-
-Full interactive documentation is available via Swagger UI at `/swagger`.
-
----
-
-## Running Tests
+Integration tests spin up a real SQL Server instance via Testcontainers. Docker must be running.
 
 ```bash
-cd AIAssist.Factory/tests/AIAssist.Factory.IntegrationsTest
-dotnet test
+dotnet test AIAssist.Factory/tests/AIAssist.Factory.IntegrationsTest
 ```
 
-Integration tests use Testcontainers to spin up a real SQL Server instance automatically — no manual setup required.
+## Key Design Patterns
 
----
-
-## Code Quality — SonarQube
-
-```bash
-cd AIAssist.Docker
-
-# Start SonarQube + PostgreSQL
-docker compose -f docker-sonarcube-compose.yml up -d
-
-# Stop
-docker compose -f docker-sonarcube-compose.yml down
-```
-
-Access SonarQube at http://localhost:9000 (default credentials: `admin` / `admin`).
-
----
-
-## Further Documentation
-
-- [Docker Compose Setup](AIAssist.Docker/docker-compose-README.md) — detailed Docker instructions
-- [Docker Build Reference](AIAssist.Docker/docker-build.md) — manual build steps and troubleshooting
+- **IRequestHandler** — Lightweight command/query pattern; handlers are auto-registered from assemblies, avoiding a full MediatR dependency.
+- **ICrudRepository\<TModel\>** — Generic repository interface for standard CRUD operations.
+- **BaseAppDatabaseContext** — EF Core base context that automatically sets `DateCreated` and `DateModified` audit timestamps.
+- **Shared Middleware** — `ExceptionMiddleware`, `ValidationExceptionHandler`, and `GlobalExceptionHandler` provide consistent ProblemDetails error responses.
+- **Service Defaults** — A shared Aspire project that wires up OpenTelemetry, health checks, service discovery, and HTTP resilience for all services.
