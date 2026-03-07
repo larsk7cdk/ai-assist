@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\..\AIAssist.Shared\src\AIAssist.Shared.Persistence\AIAssist.Shared.Persistence.csproj" />
+      <ProjectReference Include="..\AIAssist.Factory.Application\AIAssist.Factory.Application.csproj" />
+      <ProjectReference Include="..\AIAssist.Factory.Domain\AIAssist.Factory.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Entities\" />
+      <Folder Include="Mappers\" />
+      <Folder Include="Migrations\" />
+    </ItemGroup>
+    
+</Project>

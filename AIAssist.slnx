@@ -1,0 +1,38 @@
+<Solution>
+  <Folder Name="/AIAssist.Factory/" />
+  <Folder Name="/AIAssist.Factory/src/" />
+  <Folder Name="/AIAssist.Factory/src/Core/">
+    <Project Path="AIAssist.Factory/src/AIAssist.Factory.Application/AIAssist.Factory.Application.csproj" />
+    <Project Path="AIAssist.Factory/src/AIAssist.Factory.Domain/AIAssist.Factory.Domain.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Factory/src/Infrastructure/">
+    <Project Path="AIAssist.Factory/src/AIAssist.Factory.Infrastructure/AIAssist.Factory.Infrastructure.csproj" />
+    <Project Path="AIAssist.Factory/src/AIAssist.Factory.Persistence/AIAssist.Factory.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Factory/src/Presentation/">
+    <Project Path="AIAssist.Factory/src/AIAssist.Factory.API/AIAssist.Factory.API.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Factory/tests/">
+    <Project Path="AIAssist.Factory/tests/AIAssist.Factory.IntegrationsTest/AIAssist.Factory.IntegrationsTest.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Hosting/">
+    <Project Path="AIAssist.Hosting/AIAssist.AppHost/AIAssist.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Shared/" />
+  <Folder Name="/AIAssist.Shared/src/" />
+  <Folder Name="/AIAssist.Shared/src/Core/">
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared.Application/AIAssist.Shared.Application.csproj" />
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared.Domain/AIAssist.Shared.Domain.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Shared/src/Infrastructure/">
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared.Infrastructure/AIAssist.Shared.Infrastructure.csproj" />
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared.Persistence/AIAssist.Shared.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Shared/src/Presentation/">
+    <Project Path="AIAssist.Shared/src/AIAssist.ServiceDefaults/AIAssist.ServiceDefaults.csproj" />
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared.API/AIAssist.Shared.API.csproj" />
+  </Folder>
+  <Folder Name="/AIAssist.Shared/src/Shared/">
+    <Project Path="AIAssist.Shared/src/AIAssist.Shared/AIAssist.Shared.csproj" />
+  </Folder>
+</Solution>
