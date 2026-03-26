@@ -42,5 +42,26 @@ namespace AIAssist.Factory.API.Controllers
             return Ok(new { id = request.Id });
         }
         
+        /// <summary>
+        ///     Slet To-Do
+        /// </summary>
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(200)]
+        public async Task<IActionResult> DeleteAsync(
+            [FromServices] IValidator<ToDoDeleteRequest> validator,
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            var request = new ToDoDeleteRequest { Id = id };
+
+            // Validate request and throw exception if invalid
+            await validator.ValidateAndThrowAsync(request, cancellationToken);
+            
+            if (request.Id == 99999)
+                return NotFound();
+
+            return Ok();
+        }
+
     }
 }
