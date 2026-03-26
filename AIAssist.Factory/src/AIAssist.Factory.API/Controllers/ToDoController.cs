@@ -20,9 +20,27 @@ namespace AIAssist.Factory.API.Controllers
             // Validate request and throw exception if invalid
             await validator.ValidateAndThrowAsync(request, cancellationToken);
             
-            
-
             return Created($"/todo/id", new { id = 1 });
         }
+        
+        /// <summary>
+        ///     Opdater To-Do
+        /// </summary>
+        [HttpPut]
+        [ProducesResponseType(200)]
+        public async Task<IActionResult> UpdateAsync(
+            [FromServices] IValidator<ToDoUpdateRequest> validator,
+            [FromBody] ToDoUpdateRequest request,
+            CancellationToken cancellationToken)
+        {
+            // Validate request and throw exception if invalid
+            await validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            if (request.Id == 99999)
+                return NotFound();
+            
+            return Ok(new { id = request.Id });
+        }
+        
     }
 }
