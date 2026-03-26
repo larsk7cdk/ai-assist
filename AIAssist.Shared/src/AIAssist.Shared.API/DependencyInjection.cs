@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using AIAssist.Shared.API.Controllers;
 using AIAssist.Shared.API.Middlewares;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
@@ -39,6 +40,10 @@ public static class DependencyInjection
             {
                 options.Conventions.Add(new RouteTokenTransformerConvention(new LowerCaseParameterTransformer()));
             })
-            .AddJsonOptions(options => { options.JsonSerializerOptions.PropertyNameCaseInsensitive = true; });
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
     }
 }
