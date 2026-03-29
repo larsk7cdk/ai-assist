@@ -17,12 +17,12 @@ namespace AIAssist.Factory.API.Controllers
             [FromBody] ToDoCreateRequest request,
             CancellationToken cancellationToken)
         {
-            // Validate request and throw exception if invalid
+            // Valider request og throw exception hivs ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
-            
+
             return Created($"/todo/id", new { id = 1 });
         }
-        
+
         /// <summary>
         ///     Opdater To-Do
         /// </summary>
@@ -33,15 +33,15 @@ namespace AIAssist.Factory.API.Controllers
             [FromBody] ToDoUpdateRequest request,
             CancellationToken cancellationToken)
         {
-            // Validate request and throw exception if invalid
+            // Valider request og throw exception hivs ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
             if (request.Id == 99999)
                 return NotFound();
-            
+
             return Ok(new { id = request.Id });
         }
-        
+
         /// <summary>
         ///     Slet To-Do
         /// </summary>
@@ -54,14 +54,48 @@ namespace AIAssist.Factory.API.Controllers
         {
             var request = new ToDoDeleteRequest { Id = id };
 
-            // Validate request and throw exception if invalid
+            // Valider request og throw exception hivs ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
-            
+
             if (request.Id == 99999)
                 return NotFound();
 
             return Ok();
         }
 
+        /// <summary>
+        ///     Hent detaljer for en To-Do
+        /// </summary>
+        [HttpGet("{id:int}")]
+        [ProducesResponseType(typeof(ToDoResponse), 200)]
+        public async Task<IActionResult> GetDetailsAsync(
+            [FromServices] IValidator<ToDoReadDetailsRequest> validator,
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            var request = new ToDoReadDetailsRequest { Id = id };
+
+            // Valider request og throw exception hivs ej validt
+            await validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            return Ok();
+        }
+
+        /// <summary>
+        ///     Hent alle To-Do
+        /// </summary>
+        [HttpGet]
+        [ProducesResponseType(typeof(IReadOnlyList<ToDoResponse>), 200)]
+        public async Task<IActionResult> GetAllAsync(
+            [FromServices] IValidator<ToDoReadAllRequest> validator,
+            CancellationToken cancellationToken)
+        {
+            var request = new ToDoReadAllRequest();
+
+            // Valider request og throw exception hivs ej validt
+            await validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            return Ok();
+        }
     }
 }
