@@ -25,4 +25,12 @@ public static class ToDoMapperExtension
             Status = request.Status.ToString()
         };
     }
+
+    public static ToDoModel ToModel(this ToDoDeleteRequest request)
+    {
+        return new ToDoModel
+        {
+            Id = request.Id,
+        };
+    }
 }

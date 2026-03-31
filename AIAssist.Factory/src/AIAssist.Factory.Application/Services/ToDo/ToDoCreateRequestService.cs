@@ -6,10 +6,10 @@ namespace AIAssist.Factory.Application.Services.ToDo;
 
 public class ToDoCreateRequestService(ILogger<ToDoCreateRequestService> logger) : IRequestHandler<ToDoModel, int>
 {
-    public Task<int> InvokeAsync(ToDoModel model, CancellationToken cancellationToken = default)
+    public async Task<int> InvokeAsync(ToDoModel model, CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Creating new ToDo with Name: {ToDoName}", model.Name);
 
-        return Task.FromResult(model.Id);
+        return await Task.FromResult(model.Id);
     }
 }

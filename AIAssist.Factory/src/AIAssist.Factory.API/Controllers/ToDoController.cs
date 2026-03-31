@@ -22,7 +22,7 @@ namespace AIAssist.Factory.API.Controllers
             [FromKeyedServices(ToDoFromKeyedServices.Create)]IRequestHandler<ToDoModel, int> requestService,
             CancellationToken cancellationToken)
         {
-            // Valider request og throw exception hivs ej validt
+            // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var model = request.ToModel();
@@ -43,7 +43,7 @@ namespace AIAssist.Factory.API.Controllers
             [FromKeyedServices(ToDoFromKeyedServices.Update)]IRequestHandler<ToDoModel, int> requestService,
             CancellationToken cancellationToken)
         {
-            // Valider request og throw exception hivs ej validt
+            // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var model = request.ToModel();
@@ -61,16 +61,18 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> DeleteAsync(
             [FromServices] IValidator<ToDoDeleteRequest> validator,
             [FromRoute] int id,
+            [FromKeyedServices(ToDoFromKeyedServices.Delete)]IRequestHandler<ToDoModel> requestService,
             CancellationToken cancellationToken)
         {
             var request = new ToDoDeleteRequest { Id = id };
 
-            // Valider request og throw exception hivs ej validt
+            // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            if (request.Id == 99999)
-                return NotFound();
-
+            var model = request.ToModel();
+            
+            await requestService.InvokeAsync(model, cancellationToken);
+            
             return Ok();
         }
 
@@ -86,9 +88,9 @@ namespace AIAssist.Factory.API.Controllers
         {
             var request = new ToDoReadDetailsRequest { Id = id };
 
-            // Valider request og throw exception hivs ej validt
+            // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
-
+            
             return Ok();
         }
 
@@ -103,7 +105,7 @@ namespace AIAssist.Factory.API.Controllers
         {
             var request = new ToDoReadAllRequest();
 
-            // Valider request og throw exception hivs ej validt
+            // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
             return Ok();
