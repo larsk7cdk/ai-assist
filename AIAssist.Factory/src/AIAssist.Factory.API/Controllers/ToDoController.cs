@@ -40,15 +40,17 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> UpdateAsync(
             [FromServices] IValidator<ToDoUpdateRequest> validator,
             [FromBody] ToDoUpdateRequest request,
+            [FromKeyedServices(ToDoFromKeyedServices.Update)]IRequestHandler<ToDoModel, int> requestService,
             CancellationToken cancellationToken)
         {
             // Valider request og throw exception hivs ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            if (request.Id == 99999)
-                return NotFound();
+            var model = request.ToModel();
 
-            return Ok(new { id = request.Id });
+            var result = await requestService.InvokeAsync(model, cancellationToken);
+
+            return Ok(new { id = result });
         }
 
         /// <summary>

@@ -14,4 +14,15 @@ public static class ToDoMapperExtension
             Status = request.Status.ToString()
         };
     }
+
+    public static ToDoModel ToModel(this ToDoUpdateRequest request)
+    {
+        return new ToDoModel
+        {
+            Id = request.Id,
+            Name = request.Name,
+            Description = request.Description,
+            Status = request.Status.ToString()
+        };
+    }
 }
