@@ -10,8 +10,4 @@
       <ProjectReference Include="..\..\..\AIAssist.Shared\src\AIAssist.Shared.Domain\AIAssist.Shared.Domain.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Models\" />
-    </ItemGroup>
-
 </Project>

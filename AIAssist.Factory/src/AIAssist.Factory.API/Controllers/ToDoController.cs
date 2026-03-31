@@ -1,5 +1,9 @@
 using AIAssist.Factory.API.DTOs;
+using AIAssist.Factory.API.Mappers;
+using AIAssist.Factory.Application.Services.ToDo;
+using AIAssist.Factory.Domain.Models;
 using AIAssist.Shared.API.Controllers;
+using AIAssist.Shared.Application.Interfaces;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,12 +19,17 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> CreateAsync(
             [FromServices] IValidator<ToDoCreateRequest> validator,
             [FromBody] ToDoCreateRequest request,
+            [FromKeyedServices(ToDoFromKeyedServices.Create)]IRequestHandler<ToDoModel, int> requestService,
             CancellationToken cancellationToken)
         {
             // Valider request og throw exception hivs ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            return Created($"/todo/id", new { id = 1 });
+            var model = request.ToModel();
+
+            var result = await requestService.InvokeAsync(model, cancellationToken);
+
+            return Created($"/todo/id", new { id = result });
         }
 
         /// <summary>
