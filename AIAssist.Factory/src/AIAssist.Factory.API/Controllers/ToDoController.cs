@@ -83,7 +83,8 @@ namespace AIAssist.Factory.API.Controllers
         [ProducesResponseType(typeof(ToDoResponse), 200)]
         public async Task<IActionResult> GetDetailsAsync(
             [FromServices] IValidator<ToDoReadDetailsRequest> validator,
-            [FromRoute] int id,
+            [FromRoute] int id, 
+            [FromKeyedServices(ToDoFromKeyedServices.ReadDetails)]IRequestHandler<ToDoModel, ToDoModel> requestService,
             CancellationToken cancellationToken)
         {
             var request = new ToDoReadDetailsRequest { Id = id };
@@ -91,7 +92,13 @@ namespace AIAssist.Factory.API.Controllers
             // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
             
-            return Ok();
+            var model = request.ToModel();
+            
+            var result = await requestService.InvokeAsync(model, cancellationToken);
+            
+            var response = result.ToResponse();
+            
+            return Ok(response);
         }
 
         /// <summary>

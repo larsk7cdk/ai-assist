@@ -33,4 +33,25 @@ public static class ToDoMapperExtension
             Id = request.Id,
         };
     }
+
+    public static ToDoModel ToModel(this ToDoReadDetailsRequest request)
+    {
+        return new ToDoModel
+        {
+            Id = request.Id,
+        };
+    }
+
+    public static ToDoResponse ToResponse(this ToDoModel model)
+    {
+        return new ToDoResponse
+        {
+            Id = model.Id,
+            Name = model.Name ?? "",
+            Description = model.Description ?? "",
+            Status = model.Status ?? "",
+            DateCreated = model.DateCreated,
+            DateModified = model.DateModified
+        };
+    }
 }
