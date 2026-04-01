@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 
 namespace AIAssist.Factory.Application.Services.ToDo;
 
-public class ToDoUpdateRequestService(ILogger<ToDoUpdateRequestService> logger) : IRequestHandler<ToDoModel, int>
+public class ToDoUpdateRequestService(ILogger<ToDoUpdateRequestService> logger) : IRequestHandler<ToDoRequestModel, int>
 {
-    public async Task<int> InvokeAsync(ToDoModel model, CancellationToken cancellationToken = default)
+    public async Task<int> InvokeAsync(ToDoRequestModel model, CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Update ToDo with Name: {ToDoName}", model.Name);
 

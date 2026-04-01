@@ -1,13 +1,12 @@
-﻿using AIAssist.Factory.Domain.Models;
-using AIAssist.Shared.Application.Interfaces;
+﻿using AIAssist.Shared.Application.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace AIAssist.Factory.Application.Services.ToDo;
 
-public class ToDoDeleteRequestService(ILogger<ToDoDeleteRequestService> logger) : IRequestHandler<ToDoModel>
+public class ToDoDeleteRequestService(ILogger<ToDoDeleteRequestService> logger) : IRequestHandler<int>
 {
-    public async Task InvokeAsync(ToDoModel model, CancellationToken cancellationToken = default)
+    public async Task InvokeAsync(int id, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Delete ToDo with ID: {Id}", model.Id);
+        logger.LogInformation("Delete ToDo with ID: {Id}",id);
     }
 }

@@ -19,7 +19,7 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> CreateAsync(
             [FromServices] IValidator<ToDoCreateRequest> validator,
             [FromBody] ToDoCreateRequest request,
-            [FromKeyedServices(ToDoFromKeyedServices.Create)]IRequestHandler<ToDoModel, int> requestService,
+            [FromKeyedServices(ToDoFromKeyedServices.Create)]IRequestHandler<ToDoRequestModel, int> requestService,
             CancellationToken cancellationToken)
         {
             // Valider request og throw exception hvis ej validt
@@ -40,7 +40,7 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> UpdateAsync(
             [FromServices] IValidator<ToDoUpdateRequest> validator,
             [FromBody] ToDoUpdateRequest request,
-            [FromKeyedServices(ToDoFromKeyedServices.Update)]IRequestHandler<ToDoModel, int> requestService,
+            [FromKeyedServices(ToDoFromKeyedServices.Update)]IRequestHandler<ToDoRequestModel, int> requestService,
             CancellationToken cancellationToken)
         {
             // Valider request og throw exception hvis ej validt
@@ -61,18 +61,11 @@ namespace AIAssist.Factory.API.Controllers
         public async Task<IActionResult> DeleteAsync(
             [FromServices] IValidator<ToDoDeleteRequest> validator,
             [FromRoute] int id,
-            [FromKeyedServices(ToDoFromKeyedServices.Delete)]IRequestHandler<ToDoModel> requestService,
+            [FromKeyedServices(ToDoFromKeyedServices.Delete)]IRequestHandler<int> requestService,
             CancellationToken cancellationToken)
         {
-            var request = new ToDoDeleteRequest { Id = id };
+            await requestService.InvokeAsync(id, cancellationToken);
 
-            // Valider request og throw exception hvis ej validt
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
-            var model = request.ToModel();
-            
-            await requestService.InvokeAsync(model, cancellationToken);
-            
             return Ok();
         }
 
@@ -83,21 +76,14 @@ namespace AIAssist.Factory.API.Controllers
         [ProducesResponseType(typeof(ToDoResponse), 200)]
         public async Task<IActionResult> GetDetailsAsync(
             [FromServices] IValidator<ToDoReadDetailsRequest> validator,
-            [FromRoute] int id, 
-            [FromKeyedServices(ToDoFromKeyedServices.ReadDetails)]IRequestHandler<ToDoModel, ToDoModel> requestService,
+            [FromRoute] int id,
+            [FromKeyedServices(ToDoFromKeyedServices.ReadDetails)]IRequestHandler<int, ToDoModel> requestService,
             CancellationToken cancellationToken)
         {
-            var request = new ToDoReadDetailsRequest { Id = id };
+            var result = await requestService.InvokeAsync(id, cancellationToken);
 
-            // Valider request og throw exception hvis ej validt
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-            
-            var model = request.ToModel();
-            
-            var result = await requestService.InvokeAsync(model, cancellationToken);
-            
             var response = result.ToResponse();
-            
+
             return Ok(response);
         }
 
@@ -108,6 +94,7 @@ namespace AIAssist.Factory.API.Controllers
         [ProducesResponseType(typeof(IReadOnlyList<ToDoResponse>), 200)]
         public async Task<IActionResult> GetAllAsync(
             [FromServices] IValidator<ToDoReadAllRequest> validator,
+            [FromKeyedServices(ToDoFromKeyedServices.ReadAll)]IRequestHandler<ToDoAllRequestModel, IReadOnlyList<ToDoModel>> requestService,
             CancellationToken cancellationToken)
         {
             var request = new ToDoReadAllRequest();
@@ -115,7 +102,11 @@ namespace AIAssist.Factory.API.Controllers
             // Valider request og throw exception hvis ej validt
             await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            return Ok();
+            var model = new ToDoAllRequestModel();
+
+            var result = await requestService.InvokeAsync(model, cancellationToken);
+
+            return Ok(result);
         }
     }
 }

@@ -1,11 +1,11 @@
 namespace AIAssist.Shared.Application.Interfaces;
 
-public interface IRequestHandler<in T> where T : class
+public interface IRequestHandler<in T>
 {
-    Task InvokeAsync(T model, CancellationToken cancellationToken = default);
+    Task InvokeAsync(T value, CancellationToken cancellationToken = default);
 }
 
-public interface IRequestHandler<in TIn, TOut> where TIn : class
+public interface IRequestHandler<in TIn, TOut>
 {
-    Task<TOut> InvokeAsync(TIn model, CancellationToken cancellationToken = default);
+    Task<TOut> InvokeAsync(TIn value, CancellationToken cancellationToken = default);
 }

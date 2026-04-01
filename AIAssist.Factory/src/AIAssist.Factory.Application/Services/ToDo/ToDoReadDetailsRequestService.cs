@@ -4,12 +4,17 @@ using Microsoft.Extensions.Logging;
 
 namespace AIAssist.Factory.Application.Services.ToDo;
 
-public class ToDoReadDetailsRequestService(ILogger<ToDoReadDetailsRequestService> logger) : IRequestHandler<ToDoModel, ToDoModel>
+public class ToDoReadDetailsRequestService(ILogger<ToDoReadDetailsRequestService> logger) : IRequestHandler<int, ToDoModel>
 {
-    public async Task<ToDoModel> InvokeAsync(ToDoModel model, CancellationToken cancellationToken = default)
+    public async Task<ToDoModel> InvokeAsync(int id, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Read details for ToDo with ID: {Id}", model.Id);
+        logger.LogInformation("Read details for ToDo with ID: {Id}", id);
 
-        return await Task.FromResult(new ToDoModel());
+        return await Task.FromResult(new ToDoModel
+        {
+            Name = "",
+            Description = "",
+            Status = ""
+        });
     }
 }

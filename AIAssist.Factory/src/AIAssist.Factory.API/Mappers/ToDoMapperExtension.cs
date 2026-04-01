@@ -5,53 +5,28 @@ namespace AIAssist.Factory.API.Mappers;
 
 public static class ToDoMapperExtension
 {
-    public static ToDoModel ToModel(this ToDoCreateRequest request)
+    public static ToDoRequestModel ToModel(this ToDoCreateRequest request) => new()
     {
-        return new ToDoModel
-        {
-            Name = request.Name,
-            Description = request.Description,
-            Status = request.Status.ToString()
-        };
-    }
+        Name = request.Name,
+        Description = request.Description,
+        Status = request.Status.ToString()
+    };
 
-    public static ToDoModel ToModel(this ToDoUpdateRequest request)
+    public static ToDoRequestModel ToModel(this ToDoUpdateRequest request) => new()
     {
-        return new ToDoModel
-        {
-            Id = request.Id,
-            Name = request.Name,
-            Description = request.Description,
-            Status = request.Status.ToString()
-        };
-    }
+        Id = request.Id,
+        Name = request.Name,
+        Description = request.Description,
+        Status = request.Status.ToString()
+    };
 
-    public static ToDoModel ToModel(this ToDoDeleteRequest request)
+    public static ToDoResponse ToResponse(this ToDoModel model) => new()
     {
-        return new ToDoModel
-        {
-            Id = request.Id,
-        };
-    }
-
-    public static ToDoModel ToModel(this ToDoReadDetailsRequest request)
-    {
-        return new ToDoModel
-        {
-            Id = request.Id,
-        };
-    }
-
-    public static ToDoResponse ToResponse(this ToDoModel model)
-    {
-        return new ToDoResponse
-        {
-            Id = model.Id,
-            Name = model.Name ?? "",
-            Description = model.Description ?? "",
-            Status = model.Status ?? "",
-            DateCreated = model.DateCreated,
-            DateModified = model.DateModified
-        };
-    }
+        Id = model.Id,
+        Name = model.Name,
+        Description = model.Description,
+        Status = model.Status,
+        DateCreated = model.DateCreated,
+        DateModified = model.DateModified
+    };
 }
