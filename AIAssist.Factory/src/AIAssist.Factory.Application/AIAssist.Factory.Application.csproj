@@ -11,8 +11,4 @@
         <ProjectReference Include="..\AIAssist.Factory.Domain\AIAssist.Factory.Domain.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="ToDo\" />
-    </ItemGroup>
-
 </Project>
