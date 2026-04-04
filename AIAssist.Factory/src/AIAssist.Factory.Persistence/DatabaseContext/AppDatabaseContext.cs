@@ -1,3 +1,4 @@
+using AIAssist.Factory.Persistence.Entities;
 using AIAssist.Shared.Persistence.DatabaseContext;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,4 +12,5 @@ public sealed class AppDatabaseContext(DbContextOptions<AppDatabaseContext> opti
     : BaseAppDatabaseContext<AppDatabaseContext>(options)
 {
     // DbSets for entities
+    public DbSet<ToDoEntity> ToDos { get; set; }
 }

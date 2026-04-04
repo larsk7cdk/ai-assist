@@ -1,7 +1,11 @@
+using AIAssist.Factory.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using AIAssist.Factory.Persistence.DatabaseContext;
+using AIAssist.Factory.Persistence.Entities;
+using AIAssist.Shared.Application.Interfaces;
+using AIAssist.Shared.Persistence.Repositories;
 
 namespace AIAssist.Factory.Persistence;
 
@@ -20,9 +24,11 @@ public static class DependencyInjection
         });
 
         // Register CRUD repository with DbContext, Model, and Entity
+        // Register CRUD repository with DbContext, Model, and Entity
+        services.AddScoped<ICrudRepository<ToDoModel>, CrudRepository<AppDatabaseContext, ToDoModel, ToDoEntity>>();
 
         // Register mappers
-        
+
 
         return services;
     }
