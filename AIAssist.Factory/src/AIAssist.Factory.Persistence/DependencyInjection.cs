@@ -4,7 +4,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using AIAssist.Factory.Persistence.DatabaseContext;
 using AIAssist.Factory.Persistence.Entities;
+using AIAssist.Factory.Persistence.Mappers;
 using AIAssist.Shared.Application.Interfaces;
+using AIAssist.Shared.Persistence.Interfaces;
 using AIAssist.Shared.Persistence.Repositories;
 
 namespace AIAssist.Factory.Persistence;
@@ -28,7 +30,7 @@ public static class DependencyInjection
         services.AddScoped<ICrudRepository<ToDoModel>, CrudRepository<AppDatabaseContext, ToDoModel, ToDoEntity>>();
 
         // Register mappers
-
+        services.AddScoped<IEntityMapper<ToDoModel, ToDoEntity>, ToDoMapper>();
 
         return services;
     }
