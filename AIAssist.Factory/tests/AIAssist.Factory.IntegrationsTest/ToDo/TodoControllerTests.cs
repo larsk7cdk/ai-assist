@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using AIAssist.Factory.Domain.Models;
 using FluentAssertions;
 
 namespace AIAssist.Factory.IntegrationsTest.ToDo;
@@ -87,12 +88,12 @@ public class TodoControllerTests(FactoryWebApplicationFactory factory) : IClassF
 
         // Verify the update by getting the ToDos details
         var getResponse = await _client.GetAsync($"/todo/{todoId}", TestContext.Current.CancellationToken);
-        var todo = await getResponse.Content.ReadFromJsonAsync<Dictionary<string, string>>(TestContext.Current.CancellationToken);
+        var todo = await getResponse.Content.ReadFromJsonAsync<ToDoModel>(TestContext.Current.CancellationToken);
 
         todo.Should().NotBeNull();
-        todo["name"].Should().Be("Updated Name");
-        todo["description"].Should().Be("Updated Description");
-        todo["status"].Should().Be("Igang");
+        todo.Name.Should().Be("Updated Name");
+        todo.Description.Should().Be("Updated Description");
+        todo.Status.Should().Be("Igang");
     }
 
     [Fact]
@@ -192,15 +193,15 @@ public class TodoControllerTests(FactoryWebApplicationFactory factory) : IClassF
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var todo = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>(TestContext.Current.CancellationToken);
+        var todo = await response.Content.ReadFromJsonAsync<ToDoModel>(TestContext.Current.CancellationToken);
 
         todo.Should().NotBeNull();
 
         todo.Should().NotBeNull();
-        int.Parse(todo["id"]).Should().NotBe(0);
-        todo["name"].Should().Be("Test ToDo for Get");
-        todo["description"].Should().Be("Test Description");
-        todo["status"].Should().Be("Ny");
+        todo.Id.Should().Be(todoId);
+        todo.Name.Should().Be(createRequest.Name);
+        todo.Description.Should().Be(createRequest.Description);
+        todo.Status.Should().Be(createRequest.Status);
     }
 
     [Fact]
@@ -242,16 +243,17 @@ public class TodoControllerTests(FactoryWebApplicationFactory factory) : IClassF
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var todos = await response.Content.ReadFromJsonAsync<List<Dictionary<string, string>>>(TestContext.Current.CancellationToken);
+        var todos = await response.Content.ReadFromJsonAsync<List<ToDoModel>>(TestContext.Current.CancellationToken);
         todos.Should().NotBeNull();
         todos.Should().HaveCountGreaterThanOrEqualTo(2);
 
         // Verify all ToDos have required properties
         todos.Should().AllSatisfy(todo =>
         {
-            int.Parse(todo["id"]).Should().NotBe(0);
-            todo["name"].Should().NotBeEmpty();
-            todo["status"].Should().NotBeEmpty();
+            todo.Id.Should().NotBe(0);
+            todo.Name.Should().NotBeNullOrEmpty();
+            todo.Description.Should().NotBeNullOrEmpty();
+            todo.Status.Should().NotBeNullOrEmpty();
         });
     }
 
@@ -276,9 +278,9 @@ public class TodoControllerTests(FactoryWebApplicationFactory factory) : IClassF
         // 2. Read (Get Details)
         var getResponse = await _client.GetAsync($"/todo/{todoId}", TestContext.Current.CancellationToken);
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        var todo = await getResponse.Content.ReadFromJsonAsync<Dictionary<string, string>>(TestContext.Current.CancellationToken);
+        var todo = await getResponse.Content.ReadFromJsonAsync<ToDoModel>(TestContext.Current.CancellationToken);
         todo.Should().NotBeNull();
-        todo["name"].Should().Be("Workflow Test ToDo");
+        todo.Name.Should().Be("Workflow Test ToDo");
 
         // 3. Update
         var updateRequest = new
@@ -294,14 +296,14 @@ public class TodoControllerTests(FactoryWebApplicationFactory factory) : IClassF
 
         // 4. Read again to verify update
         var getResponse2 = await _client.GetAsync($"/todo/{todoId}", TestContext.Current.CancellationToken);
-        var updatedTodo = await getResponse2.Content.ReadFromJsonAsync<Dictionary<string, string>>(TestContext.Current.CancellationToken);
+        var updatedTodo = await getResponse2.Content.ReadFromJsonAsync<ToDoModel>(TestContext.Current.CancellationToken);
         updatedTodo.Should().NotBeNull();
-        updatedTodo["name"].Should().Be("Updated Workflow ToDo");
+        updatedTodo.Name.Should().Be("Updated Workflow ToDo");
 
         // 5. Verify ToDos appears in GetAll list
         var getAllResponse = await _client.GetAsync("/todo", TestContext.Current.CancellationToken);
-        var allTodos = await getAllResponse.Content.ReadFromJsonAsync<List<Dictionary<string, string>>>(TestContext.Current.CancellationToken);
-        allTodos.Should().Contain(a => int.Parse(a["Id"]) == todoId && a["name"] == "Updated Workflow ToDo");
+        var allTodos = await getAllResponse.Content.ReadFromJsonAsync<List<ToDoModel>>(TestContext.Current.CancellationToken);
+        allTodos.Should().Contain(a => a.Id == todoId && a.Name == "Updated Workflow ToDo");
 
         // 6. Delete
         var deleteResponse = await _client.DeleteAsync($"/todo/{todoId}", TestContext.Current.CancellationToken);

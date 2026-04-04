@@ -11,9 +11,5 @@
       <ProjectReference Include="..\AIAssist.Factory.Application\AIAssist.Factory.Application.csproj" />
       <ProjectReference Include="..\AIAssist.Factory.Domain\AIAssist.Factory.Domain.csproj" />
     </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Migrations\" />
-    </ItemGroup>
     
 </Project>
